@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 520" width="500" height="520" fill="none" stroke="#171515" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <g id="star" fill="#ffda4a" stroke-width="3.4">
+      <path d="M0-22Q2-3 17 0Q2 3 0 22Q-3 3-17 0Q-2-3 0-22Z"/>
+    </g>
+    <g id="hand">
+      <path fill="#fffdf5" d="M114 289q-15-8-18-22c-5-17 4-28 14-29q14-4 20 16l11 27Z"/>
+      <path fill="#d9d5ce" stroke="none" d="M99 255q4 17 31 23l-12 10q-18-7-19-33"/>
+      <path fill="#fffdf5" d="M96 248c-7-5-3-16 5-20l15-7c11-6 19 6 13 14 9 4 10 13 5 18 7 4 6 15-3 19l-18 8c-9 3-16-4-13-12-8-1-11-13-4-20Z"/>
+      <path d="m96 248 20-10m-16 30 19-10" stroke-width="3.7"/>
+      <path fill="#fffdf5" d="M144 276c6-15 3-29-12-37-8-5-22-5-24 2-3 9 9 12 15 15-5 5-6 13-4 17"/>
+      <path fill="#fffdf5" d="M111 290q15-3 29-20c5-7 18 5 12 13q-10 13-30 20c-9 3-19-9-11-13Z"/>
+    </g>
+    <g id="shoe">
+      <path fill="#fffdf5" d="m162 435 26-13 9 17-27 13Z"/>
+      <path fill="#ffcf3a" d="M171 448c-1-13-10-31-23-35-25-8-46 11-42 36 3 18 17 36 31 48 13 10 35-1 54-14 18-12 24-17 19-28l-12-22c-6-8-18-4-27 15Z"/>
+      <path fill="#ee8d20" stroke="none" d="M110 433q5 41 62 46l33-27 4 10q-4 11-44 30l-21 3q-45-33-34-62Z"/>
+      <path fill="#fffdf5" d="M110 427q-2 30 30 56c8 6 16 5 27 0q27-12 42-31c7 5 9 14 1 22q-16 16-46 28c-11 4-20 4-29-2-22-16-47-53-25-73Z"/>
+      <path d="M149 487q-3 9 3 17m2-78-10 6m14 3-9 7" stroke-width="3.8"/>
+      <path stroke="white" d="M123 425q6-6 14-5"/>
+      <circle cx="191" cy="451" r="4.5" fill="white" stroke-width="3"/>
+    </g>
+  </defs>
+  <use href="#star" transform="translate(59 335) rotate(-10) scale(.99)"/>
+  <use href="#star" transform="translate(457 272) rotate(10) scale(.83)"/>
+  <use href="#star" transform="translate(97 35) rotate(-10) scale(.74)"/>
+  <g stroke-width="3.9">
+    <path d="m42 214 7 20m-25-8 5 13m408 68-12 23m17-7-6 12m-51 40-12 18m-351-101 5 8"/>
+    <path d="M432 87q16 16 23 35m-3-36 8 11M59 103q-9 10-14 28"/>
+  </g>
+  <!-- Suspension lines -->
+  <g transform="rotate(10 250 250)">
+    <g stroke-width="3.5">
+      <path d="M41 196 84 263M108 178 101 268M187 166 113 285M299 166 383 287M388 177 392 275M459 196 406 275"/>
+    </g>
+    <!-- Canopy -->
+    <path fill="#ff4937" d="M41 196C42 100 118 24 248 24c119 0 201 66 211 172q-41-43-71-19-38-40-89-11-55-34-112 0-40-32-79 12-34-25-67 18Z"/>
+    <path fill="#dd2b25" stroke="none" d="M43 191q19-59 70-44l72-10q54-25 114-1l85 4q41-10 72 49-37-37-68-14-38-40-89-11-55-34-112 0-40-32-79 12-33-24-65 15Z"/>
+    <path fill="#fff9eb" d="M108 178Q120 43 248 24c-33 4-57 55-61 142q-40-32-79 12Zm191-12Q294 38 248 24c89 9 128 74 140 153q-38-40-89-11Z"/>
+    <path fill="#eaded3" stroke="none" d="M115 169q4-14 12-24 27-18 59-5l-1 21q-35-25-70 8m186-31q47-20 79 5l5 28q-37-34-84-9Z"/>
+    <path stroke="#171515" stroke-width="2.6" stroke-dasharray="1 7" d="M52 170q28-25 53-9m11-7q29-24 64-7m16-1q56-26 94 0m17-1q36-19 70 6m16 7q23-10 50 10"/>
+    <path stroke="#ff9a7d" stroke-width="6" d="M224 54q4-7 11-12M75 117q21-36 51-52m-59 68 2-4m141-42 4-11"/>
+    <g stroke-width="14">
+      <path d="M168 332q-56 34-70-47M314 336q71 52 80-56"/>
+    </g>
+    <use href="#hand" transform="translate(-27 9)"/>
+    <use href="#hand" transform="translate(514 10) scale(-1 1)"/>
+  </g>
+  <!-- Running feet -->
+  <g transform="translate(9 -12) rotate(-7 241 368)">
+    <path stroke-width="16" d="M201 383q12 35-22 53m96-55q-8 66 55 71"/>
+    <use href="#shoe" transform="translate(2 -3)"/>
+    <use href="#shoe" transform="translate(540 51) scale(-.94 .94) rotate(-33 172 416)"/>
+  </g>
+  <!-- Video -->
+  <g transform="rotate(-10 238 323)">
+    <path fill="#b82b24" d="M132 325q0-48 14-59c14-12 149-14 168-6q22 10 28 37c4 22 4 63-2 79q-5 18-28 21-66 8-136 1c-22-2-38-21-41-39Z"/>
+    <path fill="#ff4937" d="M129 321c0-36 3-55 17-62 15-8 146-9 163 0 16 8 19 33 19 61s-3 54-19 60c-18 8-144 8-161 0-15-6-19-26-19-59Z"/>
+    <path d="M145 291q2-17 13-18l15-1m-30 34v-3" stroke="#ffaea0" stroke-width="6"/>
+    <path fill="#fffdf6" d="M205 290q0-9 8-5l52 29q9 5 0 10l-52 29q-8 5-8-5Z" stroke-width="4.4"/>
+    <path d="M316 377q6 6 9 16" stroke-width="3.3"/>
+  </g>
+</svg>

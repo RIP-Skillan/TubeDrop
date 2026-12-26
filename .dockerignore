@@ -1,0 +1,15 @@
+*
+!package*.json
+!server.js
+!lib
+!public
+!test
+!scripts
+!sample.webm
+!LICENSE
+!README.md
+!.github
+!.gitignore
+!Dockerfile
+!compose.yaml
+!.dockerignore

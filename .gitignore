@@ -1,0 +1,11 @@
+node_modules/
+.venv/
+.tubedrop-media/
+.env
+.env.*
+*.log
+TubeDrop.zip
+coverage/
+test-results/
+.DS_Store
+__pycache__/

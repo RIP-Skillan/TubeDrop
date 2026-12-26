@@ -1,0 +1,22 @@
+{
+  "name": "tubedrop",
+  "version": "1.0.0",
+  "description": "An educational, self-hosted YouTube video and audio downloader.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "prestart": "npm run source && npm run check:media",
+    "start": "node server.js",
+    "predev": "npm run source && npm run check:media",
+    "dev": "node --watch server.js",
+    "test": "node --test --test-isolation=none",
+    "test:browser": "node scripts/browser.js",
+    "source": "python3 scripts/source.py",
+    "check:media": "python3 scripts/media.py",
+    "setup:media": "python3 scripts/media.py --install"
+  }
+}
