@@ -5,6 +5,7 @@ node_modules/
 .env.*
 *.log
 TubeDrop.zip
+TubeDrop.bundle
 coverage/
 test-results/
 .DS_Store
