@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#c4e9ff">
-  <meta name="description" content="Choose a format and quality for YouTube videos you’re authorized to save. Free, open source, and self-hostable.">
+  <meta name="description" content="Run TubeDrop on your computer to save authorized YouTube videos and audio in your preferred format and quality.">
   <title>TubeDrop — YouTube Downloader</title>
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/InterDisplay-Black.woff2" as="font" type="font/woff2" crossorigin>
@@ -48,7 +48,7 @@
               <span>Get options</span><svg class="icon"><use href="#icon-arrow"/></svg>
             </button>
           </form>
-          <div id="notice" role="alert"></div>
+          <p id="notice" role="alert"></p>
           <div class="example">
             <button id="sample">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path fill="currentColor" stroke="none" d="M10 7.9q0-.6.5-.3l6 4q.5.4 0 .8l-6 4q-.5.3-.5-.3Z"/></svg>
@@ -99,19 +99,19 @@
       </details>
       <details>
         <summary>Why can’t I get options for a link?</summary>
-        <p>Check the link and the error message. YouTube may require verification, limit requests, or deny access. Server operators can run <code>npm run check:media</code> to check yt-dlp and its dependencies. Use the sample video to test without contacting YouTube.</p>
+        <p>Check the link and the error message. YouTube may require verification, limit requests, or deny access. Run <code>npm run check:media</code> in your TubeDrop folder to check yt-dlp and its dependencies. Use the sample video to test without contacting YouTube.</p>
       </details>
       <details>
-        <summary>Can I save a video larger than the server’s file limit?</summary>
+        <summary>Can I save a video larger than the temporary file limit?</summary>
         <p>Yes. TubeDrop switches to Download in parts for large files and unknown sizes. If your browser opens a save picker, choose a destination and keep the tab open. Each part goes into the same file. Other browsers save one continuous stream through their download manager. If the transfer stops, start a new download.</p>
       </details>
       <details>
         <summary>What happens to my link and file?</summary>
-        <p>This server reads the video ID and asks YouTube for streams. Your browser loads the thumbnail from YouTube. Options stay in memory for up to 15 minutes. Regular download links expire after two minutes, then temporary files are removed once active transfers finish. Part transfers expire after two minutes of inactivity. There’s no account or saved download history.</p>
+        <p>TubeDrop on your computer reads the video ID and asks YouTube for streams. Your browser loads the thumbnail from YouTube. Options stay in memory for up to 15 minutes. Regular download links expire after two minutes, then temporary files are removed once active transfers finish. Part transfers expire after two minutes of inactivity. There’s no account or saved download history.</p>
       </details>
       <details>
         <summary>How does the download work?</summary>
-        <p>The browser asks the server for available formats. The server uses yt-dlp to fetch the selected streams and FFmpeg to combine them or convert the audio when needed. Your browser receives the finished file over HTTP. Open Network details in the picker to see the requests and stream IDs.</p>
+        <p>Your browser asks the local TubeDrop app for available formats. TubeDrop uses yt-dlp to fetch the selected streams and FFmpeg to combine them or convert the audio when needed. Your browser receives the finished file over HTTP. Open Network details in the picker to see the requests and stream IDs.</p>
       </details>
     </section>
   </main>
@@ -152,21 +152,9 @@
     </details>
     <p class="fine" id="rights">Only save content you’re authorized to download under <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube’s terms</a>.</p>
     <button class="button primary" id="download"><svg class="icon"><use href="#icon-download"/></svg><span>Download</span></button>
-    <div class="result" aria-live="polite" id="progress"></div>
+    <p class="result" aria-live="polite" id="progress"></p>
     <button class="cancel" id="cancel" hidden>Cancel download</button>
   </dialog>
-  <template id="local-help">
-    <div class="local-help">
-      <p>If TubeDrop is running on your computer, open this video there. Only the video ID goes to the local app.</p>
-      <a data-local class="button" target="_blank" rel="noopener noreferrer">Open local TubeDrop <span aria-hidden="true">↗</span></a>
-      <details>
-        <summary>How to start TubeDrop locally</summary>
-        <p>Already set up? Run <code>npm start</code> in the project folder.</p>
-        <p>First time? <a href="/source.zip" download="TubeDrop.zip">Download the source</a>, unzip it and run <code>docker compose up --build</code> in the TubeDrop folder with Docker installed.</p>
-        <p>Open the local app above and select <strong>Get options</strong>. YouTube may still require verification. For your own uploads, try <a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Studio</a>.</p>
-      </details>
-    </div>
-  </template>
   <dialog id="source" aria-labelledby="source-title">
     <div class="dialog-top">
       <h2 id="source-title">Source code</h2>

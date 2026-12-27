@@ -67,11 +67,6 @@ h1 span{display:inline-block;position:relative;color:var(--red);-webkit-text-str
 #sample:hover{text-decoration-thickness:2.5px}
 #sample .icon{width:20px;height:20px}
 #notice:not(:empty),.result.error{color:#891d13;margin-top:16px;font-size:15px;max-width:540px;font-weight:700}
-.local-help{margin-top:12px;padding:15px 17px;color:var(--ink);border:2px solid var(--ink);border-radius:14px;background:var(--paper);font-weight:500;text-align:left;font-size:14px}
-.local-help [data-local]{display:inline-flex;background:var(--sky);margin:12px 0 7px;min-height:40px;padding:8px 14px;font-size:15px;gap:8px}
-.local-help summary{font-size:14px;padding:9px 0 0}
-.local-help details p{margin-top:9px}
-.local-help code{font-weight:700;overflow-wrap:anywhere}
 .cancel{font-size:15px;text-decoration:underline;text-underline-offset:3px;padding:3px}
 .art{position:relative;pointer-events:none}
 .mascot{width:91%;height:auto;display:block;margin:-3% -1% 0 auto;position:relative;transform:rotate(1deg);animation:float 6s ease-in-out infinite}

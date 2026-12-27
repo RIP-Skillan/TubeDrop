@@ -56,15 +56,14 @@ def install():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--install", action="store_true")
-    parser.add_argument("--strict", action="store_true", help="Fail when required media tools are missing")
     args = parser.parse_args()
     try:
         if args.install:
             install()
         if not check():
             print("For a local install, run npm run setup:media and restart TubeDrop. Docker users should rebuild the image.")
-            sys.exit(1 if args.install or args.strict else 0)
+            sys.exit(1 if args.install else 0)
         print("Media tools found. This offline check does not test YouTube access.")
     except (OSError, subprocess.SubprocessError) as error:
         print(f"TubeDrop media setup failed ({type(error).__name__}). Check Python, venv and connectivity to PyPI.", file=sys.stderr)
-        sys.exit(1 if args.install or args.strict else 0)
+        sys.exit(1 if args.install else 0)

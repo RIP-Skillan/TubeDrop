@@ -12,7 +12,7 @@ import { inspect, prepare, streamMedia } from './lib/media.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const assets = new Set([
-  'index.html', 'style.css', 'app.js', 'parts.js', 'access.js', 'mark.svg', 'drop.svg', 'cloud.svg', 'steps.svg',
+  'index.html', 'style.css', 'app.js', 'parts.js', 'mark.svg', 'drop.svg', 'cloud.svg', 'steps.svg',
   'fonts/InterDisplay-Black.woff2', 'fonts/Inter-Bold.woff2', 'fonts/Inter-Medium.woff2', 'fonts/OFL.txt',
 ]);
 const types = {
@@ -100,7 +100,7 @@ function publicError(error) {
   return new AppError(500, 'The server could not complete the request. Please try again.');
 }
 
-export function createApp({ limitMB = 250, concurrency = 2, trustProxy = false } = {}) {
+export function createApp({ limitMB = 250, concurrency = 2 } = {}) {
   if (![limitMB, concurrency].every(v => Number.isSafeInteger(v) && v > 0)) throw new Error('Invalid server limits');
   const limit = limitMB * 1024 * 1024;
   const partSizeFor = item => item.sample ? 64 * 1024 : Math.min(8 * 1024 * 1024, limit);
@@ -121,12 +121,12 @@ export function createApp({ limitMB = 250, concurrency = 2, trustProxy = false }
   }, 10_000).unref();
 
   function admit(req, action) {
-    const ip = trustProxy && req.headers['x-real-ip'] || req.socket.remoteAddress;
+    const ip = req.socket.remoteAddress;
     if (rates.size > 10_000 && !rates.has(ip)) throw new AppError(503, 'The server is busy. Try again later.');
     if (!rates.has(ip) || rates.get(ip).expires <= Date.now()) {
       rates.set(ip, { inspect: 30, prepare: 10, expires: Date.now() + 10 * minute });
     }
-    if (--rates.get(ip)[action] < 0) throw new AppError(429, 'Too many requests. Please wait ten minutes.', 'tubedrop_rate_limit');
+    if (--rates.get(ip)[action] < 0) throw new AppError(429, 'Too many requests. Please wait ten minutes.');
     if (working + transfers.size >= concurrency) {
       throw new AppError(503, 'All download slots are busy. Please try again in a few minutes.');
     }
@@ -219,7 +219,7 @@ export function createApp({ limitMB = 250, concurrency = 2, trustProxy = false }
       }
       if (files.size + working > 10) throw new AppError(503, 'File storage is busy. Try Download in parts.');
       dir = await mkdtemp(join(tmpdir(), 'tubedrop-'));
-      res.writeHead(200, { 'Content-Type': 'application/x-ndjson', 'X-Accel-Buffering': 'no' });
+      res.writeHead(200, { 'Content-Type': 'application/x-ndjson' });
       const report = event => res.write(JSON.stringify(event) + '\n');
       const file = await prepare(item, choice, dir, limit, signal, report);
       signal.throwIfAborted();
@@ -242,15 +242,14 @@ export function createApp({ limitMB = 250, concurrency = 2, trustProxy = false }
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
     handle(req, res).catch(err => {
       if (res.destroyed || res.writableEnded) return;
-      const { status, message, code, videoId } = publicError(err);
-      const stage = req.url.startsWith('/api/parts/') ? 'part transfer' :
-        req.url.startsWith('/api/prepare') ? 'download startup' : 'lookup';
+      const { status, message } = publicError(err);
       if (status >= 500 || status === 403 || status === 429) {
-        console.warn('[TubeDrop] ' + stage + ' (' + status + (code ? ' ' + code : '') + ') ' + message);
+        const stage = req.url.startsWith('/api/parts/') ? 'part transfer' :
+          req.url.startsWith('/api/prepare') ? 'download startup' : 'lookup';
+        console.warn('[TubeDrop] ' + stage + ' (' + status + ') ' + message);
       }
-      const problem = { error: message, code, videoId, stage: code ? stage : undefined };
-      if (res.headersSent) res.end(JSON.stringify({ ...problem, status }) + '\n');
-      else send(res, status, problem);
+      if (res.headersSent) res.end(JSON.stringify({ error: message, status }) + '\n');
+      else send(res, status, { error: message });
     });
   });
   app.setTimeout(6 * minute);
@@ -266,8 +265,8 @@ export function createApp({ limitMB = 250, concurrency = 2, trustProxy = false }
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { PORT = '3000', HOST = '127.0.0.1', MAX_MB = '250', WORKERS = '2', TRUST_PROXY } = process.env;
-  const server = createApp({ limitMB: Number(MAX_MB), concurrency: Number(WORKERS), trustProxy: TRUST_PROXY === '1' });
+  const { PORT = '3000', HOST = '127.0.0.1', MAX_MB = '250', WORKERS = '2' } = process.env;
+  const server = createApp({ limitMB: Number(MAX_MB), concurrency: Number(WORKERS) });
   server.listen(Number(PORT), HOST, () => console.log('TubeDrop listening on http://' + HOST + ':' + server.address().port));
   for (const sig of ['SIGINT', 'SIGTERM']) process.once(sig, () => {
     server.close();

@@ -46,4 +46,4 @@ The default 250 MiB threshold applies to files temporarily stored by TubeDrop. I
 
 If your browser lacks a file picker, the download manager saves one streaming attachment via `GET /api/parts/<token>/download`. This fallback also avoids full-file storage on the server, but it uses a single HTTP response and cannot retry individual parts. Use the browser’s Downloads panel to track or cancel it.
 
-The total network traffic still includes the full media. Hosting limits on bandwidth, response sizes and request duration still apply. Each transfer holds one worker slot, so plan for long downloads and disable proxy response buffering for streaming attachments.
+Splitting a file reduces temporary disk usage. Your computer still receives the full recording, and each active transfer uses one of the two default worker slots.

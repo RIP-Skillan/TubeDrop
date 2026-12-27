@@ -1,7 +1,7 @@
 {
   "name": "tubedrop",
   "version": "1.0.0",
-  "description": "An educational, self-hosted YouTube video and audio downloader.",
+  "description": "A local YouTube video and audio downloader for learning HTTP.",
   "type": "module",
   "private": true,
   "license": "MIT",

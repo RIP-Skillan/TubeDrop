@@ -1,5 +1,4 @@
 import { saveParts } from './parts.js';
-import { localLink, prefillUrl, requestError } from './access.js';
 const $ = selector => document.querySelector(selector);
 const input = $('#url');
 const notice = $('#notice');
@@ -39,18 +38,9 @@ async function post(path, data, signal) {
   }
   if (!response.ok) {
     const problem = await response.json().catch(() => ({}));
-    throw requestError(problem, response.status, 'The server is unavailable. Try again in a moment.');
+    throw new Error(problem.error || 'The server is unavailable. Try again in a moment.');
   }
   return response;
-}
-
-function showFailure(target, error, id) {
-  target.textContent = error.message;
-  const href = localLink(location.hostname, error.code, id);
-  if (!href) return;
-  const help = $('#local-help').content.cloneNode(true);
-  help.querySelector('[data-local]').href = href;
-  target.append(help);
 }
 
 function updateInput() {
@@ -76,11 +66,6 @@ $('#paste').onclick = async () => {
     notice.textContent = 'Clipboard unavailable. Paste directly into the link field.';
   }
 };
-const prefill = prefillUrl(location);
-if (prefill) {
-  input.value = prefill;
-  history.replaceState(null, '', location.pathname + location.search);
-}
 updateInput();
 
 async function getOptions(sample) {
@@ -105,7 +90,7 @@ async function getOptions(sample) {
     lookupTime = Math.round(performance.now() - start);
     showChoices();
   } catch (err) {
-    if (!lookup.signal.aborted) showFailure(notice, err, err.videoId);
+    if (!lookup.signal.aborted) notice.textContent = err.message;
   } finally {
     lookup = null;
     for (const btn of [submit, $('#paste'), $('#clear'), $('#sample')]) btn.disabled = false;
@@ -204,7 +189,7 @@ async function readEvents(response) {
     for (const line of lines) {
       if (!line) continue;
       const event = JSON.parse(line);
-      if (event.error) throw requestError(event, event.status);
+      if (event.error) throw Object.assign(new Error(event.error), { status: event.status });
       if (event.href) return event;
       progress.textContent = event.stage + (event.bytes ? ' · ' + size(event.bytes) : '…');
     }
@@ -286,11 +271,7 @@ download.onclick = async () => {
       updateChoice();
     }
     const canceled = transfer.signal.aborted || err.name === 'AbortError';
-    if (canceled) progress.textContent = 'Download canceled.';
-    else {
-      showFailure(progress, err, video.id);
-      if (err.stage) stat('Failed during', err.stage + ' · ' + err.status);
-    }
+    progress.textContent = canceled ? 'Download canceled.' : err.message;
     progress.classList.toggle('error', !canceled);
   } finally {
     transfer = null;

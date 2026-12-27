@@ -68,34 +68,6 @@ try {
   const zip = page.waitForEvent('download');
   await page.click('#source a[download]');
   assert.equal(await (await zip).failure(), null);
-
-  // Serve the real UI at a simulated hosted origin. Keep all traffic on loopback.
-  const id = 'a_23-567890';
-  let lookups = 0;
-  await page.route('https://tubedrop.test/**', async route => {
-    const path = new URL(route.request().url()).pathname;
-    if (path === '/api/inspect') {
-      lookups++;
-      return route.fulfill({ status: 403, json: {
-        error: 'Verification required', code: 'youtube_verification', videoId: id, stage: 'lookup',
-      } });
-    }
-    return route.fulfill({ response: await page.request.get(origin + path) });
-  });
-  await page.goto('https://tubedrop.test/');
-  await page.fill('#url', 'https://youtu.be/' + id + '?list=private');
-  await page.click('#submit');
-  const local = page.locator('#notice [data-local]');
-  await local.waitFor();
-  assert.equal(await local.getAttribute('href'), 'http://127.0.0.1:3000/#video=' + id);
-  assert.equal(lookups, 1);
-  await page.click('#clear');
-  assert.equal(await local.count(), 0);
-  await page.route(origin + '/api/inspect', route => { lookups++; return route.abort(); });
-  await page.goto(origin + '/#video=' + id);
-  assert.equal(await page.inputValue('#url'), 'https://www.youtube.com/watch?v=' + id);
-  assert.equal(page.url(), origin + '/');
-  assert.equal(lookups, 1);
   assert.deepEqual(errors, []);
   console.log('Browser checks passed');
 } finally {

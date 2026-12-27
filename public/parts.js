@@ -1,5 +1,3 @@
-import { requestError } from './access.js';
-
 // A transport interruption can happen after the server generated the bytes.
 // Re-request the same index before writing anything, never the next index.
 async function getPart(ticket, index, signal, request) {
@@ -23,7 +21,7 @@ async function getPart(ticket, index, signal, request) {
       if (data?.byteLength === length) return { data, final: final === '1' };
     } else if (response && response.status !== 409) {
       const problem = await response.json().catch(() => ({}));
-      throw requestError(problem, response.status, 'Couldn’t get the next part. Restart the download.');
+      throw new Error(problem.error || 'Couldn’t get the next part. Restart the download.');
     }
     if (attempt < 2) await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
   }

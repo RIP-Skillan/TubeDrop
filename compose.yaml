@@ -8,7 +8,6 @@ services:
     environment:
       MAX_MB: ${MAX_MB:-250}
       WORKERS: ${WORKERS:-2}
-      TRUST_PROXY: ${TRUST_PROXY:-0}
     cap_drop: [ALL]
     security_opt:
       - no-new-privileges:true
