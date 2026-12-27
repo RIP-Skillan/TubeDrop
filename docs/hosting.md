@@ -6,7 +6,7 @@ Choose what visitors should be able to do before picking a host.
 | --- | --- | --- |
 | Explore the interface and save the six-second sample | [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) | One static HTML file with embedded media |
 | Learn how requests and streams work | [Local development server](../README.md#quick-start) | Docker Compose or the native tools |
-| Share the working downloader with authorized users | A Linux VM with Docker Compose and HTTPS | Long-running Node.js, yt-dlp and FFmpeg processes, temporary disk and outbound HTTPS |
+| Share the working downloader with authorized users | A Docker web service, your own computer or a Linux VM | Long-running Node.js, yt-dlp and FFmpeg processes, temporary disk and outbound HTTPS |
 
 ## Static demo on GitHub Pages
 
@@ -16,21 +16,41 @@ The full app in `public/` calls same-origin `/api/` routes. GitHub Pages only se
 
 ## Comparing free hosts
 
-For a first remote test, use a single Oracle Cloud Always Free VM if one is available. It fits the existing Compose configuration and leaves room for FFmpeg. Keep the demo on Pages if you only need to show how the app works. Provider allowances can change, so confirm the active plan and spending controls before creating resources.
+For a public test without a payment card, start with Render. If the app already works on your computer and you only need to show it to someone for a few minutes, a temporary link can save you a cloud deployment.
 
-| Service | How it fits TubeDrop | Limits to check |
+| Service | Good for | Limits to check |
 | --- | --- | --- |
-| [Oracle Cloud Always Free](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) | Best fit here for a working server and long downloads. The Ampere A1 allowance covers a total of 2 OCPUs and 12 GB RAM, with 10 TB of outbound data per month. | [Card verification](https://www.oracle.com/cloud/free/faq/) is required. Free capacity varies by home region, and Oracle can reclaim idle VMs. Choose Always Free resources and stay within the free allocation. |
-| [Render Free](https://render.com/docs/free) | Suitable for a brief Docker test. The service sleeps after 15 minutes without inbound traffic. | [Hobby includes 5 GB of outbound data per month](https://render.com/docs/outbound-bandwidth). Extra traffic can incur charges with a payment method or suspend service without one. Heavy outbound requests from the app can also lead to suspension. |
-| [Koyeb Free](https://www.koyeb.com/docs/reference/instances) | A small test instance with 512 MB RAM and 0.1 vCPU. Slow conversions and a long streaming response can run into the [100-second HTTP timeout](https://www.koyeb.com/docs/reference/edge-network). | [Check the selected plan before signing up](https://www.koyeb.com/docs/faqs/pricing). Koyeb requires a card and can charge for a paid plan at signup. |
+| [Render Free](https://render.com/hosting/docker) | A public HTTPS address for a small Docker test. Render advertises free web services without a credit card. | [5 GB of shared outbound traffic per month on Hobby](https://render.com/docs/outbound-bandwidth). The service [sleeps after 15 idle minutes](https://render.com/docs/free). Heavy service-initiated traffic can lead to suspension. |
+| [Tailscale Funnel](https://tailscale.com/docs/features/tailscale-funnel) | A short, public demo running from your own computer on the [free Personal plan](https://tailscale.com/pricing) for noncommercial use. | Your computer must stay awake and connected. Your upload speed and Funnel’s bandwidth limits apply. |
+| [Azure for Students](https://learn.microsoft.com/en-us/azure/education-hub/about-azure-for-students) | An educational Linux VM for eligible full-time students aged 18 or older. Verify with your academic email. No card is required. | The $100 credit lasts up to a year. Compute, storage and networking can consume the credit. Check eligibility and costs before provisioning. |
 
-Skip Railway for this app. [Railway staff explicitly exclude YouTube downloaders](https://station.railway.com/questions/you-tube-downloader-allowed-628b3f9a).
+[Oracle Cloud](https://www.oracle.com/cloud/free/faq/) and [Koyeb](https://www.koyeb.com/docs/faqs/pricing) require card verification. [Railway staff explicitly exclude YouTube downloaders](https://station.railway.com/questions/you-tube-downloader-allowed-628b3f9a).
 
-**Test upstream access early.** YouTube can reject a cloud server’s requests during either lookup or media retrieval. A larger VM or smaller download parts cannot resolve that refusal. Check a recording you have permission to download before investing time in a public deployment.
+**Test upstream access early.** A successful sample tests your own server. YouTube can still reject a cloud server’s requests during lookup or media retrieval. Check both stages with a recording you have permission to download. Smaller parts cannot resolve an upstream refusal.
 
-### First test on Oracle Cloud
+### Test on Render
 
-Choose an Always Free eligible `VM.Standard.A1.Flex` instance and a compatible Ubuntu image in your home region. Start with 2 OCPUs and 6 GB RAM if the full allowance is available. Check the storage allocation and cost estimate. Keep SSH restricted to your own IP and leave port 3000 closed to the internet.
+The [Blueprint](../render.yaml) uses the existing Dockerfile, one free web service and one worker to keep concurrent media processes within the small instance’s capacity. The health check calls `/health`. The normal 250 MiB temporary file threshold still applies.
+
+1. After pushing the files to GitHub, open the [Render dashboard](https://dashboard.render.com/) and select **New → Blueprint**. Connect the repository and choose the branch containing `render.yaml`.
+2. Confirm the proposed resources show **one Free web service** and no paid resources. Choose **Deploy Blueprint**. The file disables automatic app deploys. Changes to the [linked Blueprint configuration](https://render.com/docs/infrastructure-as-code) can still sync.
+3. Open the service’s HTTPS address. Try the sample normally and in parts, then try a short authorized video. Watch memory usage and outbound traffic. Without a saved payment method, exceeding the monthly traffic allowance can suspend the workspace’s free services until the next month.
+
+You can also deploy the [public repository URL](https://render.com/docs/web-services) directly through **New → Web Service**. Select Docker, the Free instance, `WORKERS=1` and the health check path `/health`. Use just one deployment method. If the account requires card verification, use the local option below.
+
+### Share a local server temporarily
+
+Start TubeDrop on [localhost](../README.md#quick-start) and test the sample. Install Tailscale on that computer and sign in with a personal account. In another terminal, run
+
+```sh
+tailscale funnel 3000
+```
+
+Follow the [Funnel setup prompts](https://tailscale.com/docs/use-cases/application-testing/share-local-dev-server-with-internet) and open the printed HTTPS address. **Anyone with the URL can use the downloader through your computer and internet connection.** TubeDrop has no sign-in screen. Keep the session short, stay present and press Ctrl+C in the Funnel terminal when you finish. Confirm the link stops working. For a private session, use [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) and restrict access to trusted devices.
+
+### Test a Linux VM privately
+
+Choose a VM that fits your allowance. Check the storage and network costs. Keep SSH restricted to your own IP and leave port 3000 closed to the internet.
 
 Install [Docker Engine and Compose](https://docs.docker.com/engine/install/ubuntu/) on the VM. Run the following commands there with a user that can run Docker.
 

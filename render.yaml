@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: tubedrop
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: WORKERS
+        value: "1"

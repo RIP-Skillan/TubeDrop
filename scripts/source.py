@@ -7,7 +7,7 @@ files = """
     LICENSE README.md contribution.md package.json package-lock.json .gitignore .dockerignore
     docs/banner.svg docs/hosting.md docs/networking.md docs/maintainers.md
     .github/CODEOWNERS .github/CONTRIBUTING.md .github/PULL_REQUEST_TEMPLATE.md .github/main.ruleset.json
-    Dockerfile compose.yaml .github/workflows/check.yml
+    Dockerfile compose.yaml render.yaml .github/workflows/check.yml
     server.js lib/formats.js lib/media.js lib/parts.js
     public/index.html public/app.js public/parts.js public/style.css public/drop.svg
     public/steps.svg public/mark.svg public/cloud.svg public/fonts/OFL.txt
