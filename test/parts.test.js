@@ -124,3 +124,17 @@ test('an upstream startup failure is returned before a browser gets a download l
   await assert.rejects(job.prime(new AbortController().signal), /media refused/);
   assert.ok(job.controller.signal.aborted);
 });
+
+test('a verification refusal during a part stops the writer and keeps its cause', async () => {
+  const calls = [];
+  const request = async (path, options) => {
+    calls.push(options.method || 'GET');
+    if (options.method === 'DELETE') return new Response(null, { status: 204 });
+    return Response.json({ error: 'Verification required', code: 'youtube_verification', stage: 'part transfer' },
+      { status: 403 });
+  };
+  const writer = { abort: async () => calls.push('abort') };
+  await assert.rejects(saveParts({ parts: '/parts', size: 1024 }, writer, new AbortController().signal,
+    () => {}, request), { status: 403, code: 'youtube_verification', stage: 'part transfer' });
+  assert.deepEqual(calls, ['GET', 'abort', 'DELETE']);
+});

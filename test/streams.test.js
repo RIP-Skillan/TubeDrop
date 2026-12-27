@@ -8,6 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { downloader, downloadArgs, inspectedItem, mediaError, pipeMedia, streamArgs } from '../lib/media.js';
 import { buildChoices } from '../lib/formats.js';
+import { localLink, prefillUrl, requestError } from '../public/access.js';
 
 const run = promisify(execFile);
 
@@ -80,6 +81,33 @@ test('access errors distinguish verification, permissions, network, setup and ra
     assert.match(error.message, match);
     assert.doesNotMatch(error.message, /example.invalid|secret/);
   }
+});
+
+test('only server refusals offer a local link, carrying only a valid video ID', () => {
+  const id = 'a_23-567890';
+  const hostname = 'example.org';
+  for (const [reason, code] of [
+    ['Sign in to confirm you’re not a bot', 'youtube_verification'],
+    ['HTTP Error 403: Forbidden', 'youtube_forbidden'],
+  ]) {
+    const refusal = mediaError('ERROR: [youtube] ' + id + ': ' + reason);
+    assert.equal(refusal.code, code);
+    const problem = requestError({ error: refusal.message, code, stage: 'lookup', videoId: id }, 403);
+    const url = localLink(hostname, problem.code, problem.videoId);
+    assert.equal(url, 'http://127.0.0.1:3000/#video=' + id);
+    assert.equal(prefillUrl(new URL(url)), 'https://www.youtube.com/watch?v=' + id);
+    for (const host of ['localhost', '127.0.0.1', '[::1]']) assert.equal(localLink(host, code, id), null);
+    for (const input of [undefined, 'too-short', id + '&token=private', 'https://example.org/']) {
+      assert.equal(localLink(hostname, code, input), null);
+    }
+  }
+  for (const reason of ['Sign in to confirm your age', 'Private video. Sign in to view',
+    'Sign in to join this channel', 'Not available in your country', 'HTTP 429', 'No supported JavaScript runtime']) {
+    assert.equal(localLink(hostname, mediaError('ERROR: ' + reason).code, id), null);
+  }
+  assert.equal(prefillUrl({ hostname, hash: '#video=' + id }), null);
+  assert.equal(prefillUrl({ hostname: 'localhost', hash: '#video=' + id + '&extra' }), null);
+  assert.equal(prefillUrl({ hostname: '127.0.0.1.evil.invalid', hash: '#video=' + id }), null);
 });
 
 test('inspection keeps signed URLs, headers and unavailable tracks out of public metadata', () => {

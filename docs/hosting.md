@@ -28,6 +28,16 @@ For a public test without a payment card, start with Render. If the app already 
 
 **Test upstream access early.** A successful sample tests your own server. YouTube can still reject a cloud server’s requests during lookup or media retrieval. Check both stages with a recording you have permission to download. Smaller parts cannot resolve an upstream refusal.
 
+### When the same link works locally
+
+If a recording works on your own computer and the hosted app shows **YouTube requires verification**, the host is receiving a sign-in challenge. [Render shares outbound IP ranges across services](https://render.com/docs/outbound-ip-addresses). That can contribute to a difference between networks, though the message alone cannot identify the cause. TubeDrop does not collect YouTube login credentials. Keep account cookies off the public server.
+
+1. Start a current [local copy](../README.md#quick-start) on the computer running your browser. If the media tools are already installed, run `npm start`.
+2. Choose **Open local TubeDrop** under the hosted error, or open [the local page](http://127.0.0.1:3000) and paste the link yourself. The button opens the default local address and carries only the validated video ID in the URL fragment. It never starts a lookup automatically.
+3. Click **Get options** in the local tab. The local copy handles the new request and the download. If you run on another port, open that address manually.
+
+Each visitor needs their own running copy for this option. The hosted page cannot start a local server. If YouTube requires verification locally too, use an authorized source such as [YouTube Studio for your own uploads](https://support.google.com/youtube/answer/56100?hl=en).
+
 ### Test on Render
 
 The [Blueprint](../render.yaml) uses the existing Dockerfile, one free web service and one worker to keep concurrent media processes within the small instance’s capacity. The health check calls `/health`. The normal 250 MiB temporary file threshold still applies.
@@ -117,9 +127,9 @@ Before a public launch, set traffic and spending limits, restrict the service’
 A successful lookup means the server received a format list. The media host may still reject a request for the bytes. TubeDrop reports the stage in its terminal and sends a short message to the browser. Private media URLs and request headers stay on the server.
 
 - **Missing EJS, old yt-dlp, or player support errors** — stop the server, run `npm run setup:media`, then `npm start`. For Compose, run `docker compose build --pull --no-cache` and `docker compose up -d`. Refresh the browser after restarting. Existing tickets are invalid after restart.
-- **HTTP 403** — refresh the options once to obtain current stream details. If this keeps happening, check the installation with `npm run check:media`. YouTube can also deny the request independently of the application.
+- **HTTP 403** — a `youtube_verification` log entry means YouTube requested sign-in. For a generic `youtube_forbidden` during download startup, refresh options once to obtain current stream details. If the same link works locally, [open it in the local app](#when-the-same-link-works-locally).
 - **HTTP 429** — wait before retrying. The message distinguishes the server’s request limit from a YouTube rate limit.
-- **Verification, age, or sign-in required** — the public downloader cannot complete those requests. Choose another authorized recording.
+- **Restricted video** — private, age-restricted, members-only and region-restricted recordings do not offer a local retry. Choose another authorized recording.
 - **Connection failure** — verify outbound DNS and HTTPS on the machine running TubeDrop. The built-in sample works offline even when the server cannot reach YouTube.
 
 When reporting a failure, include the stage, the message, and the selected format and quality. Never share signed URLs, cookies, or download tokens.

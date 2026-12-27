@@ -75,7 +75,9 @@ There’s no fixed total size cap in the app. Keep the tab open during a multipa
 
 Use [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) for the standalone demo. To try the full app without a payment card, [deploy a free Render web service](docs/hosting.md#test-on-render) or [share a local server temporarily](docs/hosting.md#share-a-local-server-temporarily). For longer downloads, [compare free hosts](docs/hosting.md#comparing-free-hosts) and check the outbound traffic allowance before sharing a public link.
 
-**Options load but the download fails?** A format lookup and a media request are separate operations. The upstream service can reject either one. Try the sample first, then [check the error and media tools](docs/hosting.md#troubleshooting). A successful sample confirms the local pipeline. It cannot confirm that YouTube accepts requests from your host.
+**YouTube asks your host to sign in?** If the same authorized link works on your computer, start TubeDrop there and choose [Open local TubeDrop](docs/hosting.md#when-the-same-link-works-locally) under the error. The local page prefills the link and waits for **Get options**. Each visitor needs their own local copy for this option.
+
+**Options load but the download fails?** A format lookup and a media request are separate operations. YouTube can reject either one. Try the sample first, then [check the error and media tools](docs/hosting.md#troubleshooting).
 
 ## Contributing
 

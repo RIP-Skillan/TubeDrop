@@ -48,7 +48,7 @@
               <span>Get options</span><svg class="icon"><use href="#icon-arrow"/></svg>
             </button>
           </form>
-          <p id="notice" role="alert"></p>
+          <div id="notice" role="alert"></div>
           <div class="example">
             <button id="sample">
               <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path fill="currentColor" stroke="none" d="M10 7.9q0-.6.5-.3l6 4q.5.4 0 .8l-6 4q-.5.3-.5-.3Z"/></svg>
@@ -152,9 +152,21 @@
     </details>
     <p class="fine" id="rights">Only save content you’re authorized to download under <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube’s terms</a>.</p>
     <button class="button primary" id="download"><svg class="icon"><use href="#icon-download"/></svg><span>Download</span></button>
-    <p class="result" aria-live="polite" id="progress"></p>
+    <div class="result" aria-live="polite" id="progress"></div>
     <button class="cancel" id="cancel" hidden>Cancel download</button>
   </dialog>
+  <template id="local-help">
+    <div class="local-help">
+      <p>If TubeDrop is running on your computer, open this video there. Only the video ID goes to the local app.</p>
+      <a data-local class="button" target="_blank" rel="noopener noreferrer">Open local TubeDrop <span aria-hidden="true">↗</span></a>
+      <details>
+        <summary>How to start TubeDrop locally</summary>
+        <p>Already set up? Run <code>npm start</code> in the project folder.</p>
+        <p>First time? <a href="/source.zip" download="TubeDrop.zip">Download the source</a>, unzip it and run <code>docker compose up --build</code> in the TubeDrop folder with Docker installed.</p>
+        <p>Open the local app above and select <strong>Get options</strong>. YouTube may still require verification. For your own uploads, try <a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Studio</a>.</p>
+      </details>
+    </div>
+  </template>
   <dialog id="source" aria-labelledby="source-title">
     <div class="dialog-top">
       <h2 id="source-title">Source code</h2>
