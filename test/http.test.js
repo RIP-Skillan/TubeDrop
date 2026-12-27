@@ -43,7 +43,7 @@ test('serves only the app and validates requests', async t => {
   assert.equal(new Set(ids).size, ids.length, 'SVG and control IDs must not overlap');
   for (const [, id] of page.body.toString().matchAll(/href="#([^"]+)"/g)) assert.ok(ids.includes(id));
   assert.ok(page.headers['content-security-policy']);
-  for (const file of ['/app.js', '/style.css', '/steps.svg', '/fonts/InterDisplay-Black.woff2', '/health']) {
+  for (const file of ['/app.js', '/access.js', '/style.css', '/steps.svg', '/fonts/InterDisplay-Black.woff2', '/health']) {
     assert.equal((await call(file)).status, 200);
   }
   for (const file of ['/../server.js', '/lib/formats.js', '/.env']) assert.equal((await call(file)).status, 404);
@@ -58,7 +58,10 @@ test('serves only the app and validates requests', async t => {
 test('rate limits repeated lookups', async t => {
   const call = client(t);
   for (let i = 0; i < 30; i++) assert.equal((await call('/api/inspect', { sample: true })).status, 200);
-  assert.equal((await call('/api/inspect', { sample: true })).status, 429);
+  const limit = await call('/api/inspect', { sample: true });
+  assert.equal(limit.status, 429);
+  assert.equal(limit.json().code, 'tubedrop_rate_limit');
+  assert.equal(limit.json().stage, 'lookup');
 });
 
 test('validates ranges, including suffixes and out-of-bounds requests', () => {

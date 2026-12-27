@@ -12,7 +12,7 @@ import { inspect, prepare, streamMedia } from './lib/media.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const assets = new Set([
-  'index.html', 'style.css', 'app.js', 'parts.js', 'mark.svg', 'drop.svg', 'cloud.svg', 'steps.svg',
+  'index.html', 'style.css', 'app.js', 'parts.js', 'access.js', 'mark.svg', 'drop.svg', 'cloud.svg', 'steps.svg',
   'fonts/InterDisplay-Black.woff2', 'fonts/Inter-Bold.woff2', 'fonts/Inter-Medium.woff2', 'fonts/OFL.txt',
 ]);
 const types = {
@@ -126,7 +126,7 @@ export function createApp({ limitMB = 250, concurrency = 2, trustProxy = false }
     if (!rates.has(ip) || rates.get(ip).expires <= Date.now()) {
       rates.set(ip, { inspect: 30, prepare: 10, expires: Date.now() + 10 * minute });
     }
-    if (--rates.get(ip)[action] < 0) throw new AppError(429, 'Too many requests. Please wait ten minutes.');
+    if (--rates.get(ip)[action] < 0) throw new AppError(429, 'Too many requests. Please wait ten minutes.', 'tubedrop_rate_limit');
     if (working + transfers.size >= concurrency) {
       throw new AppError(503, 'All download slots are busy. Please try again in a few minutes.');
     }
@@ -242,14 +242,15 @@ export function createApp({ limitMB = 250, concurrency = 2, trustProxy = false }
     res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
     handle(req, res).catch(err => {
       if (res.destroyed || res.writableEnded) return;
-      const { status, message } = publicError(err);
+      const { status, message, code, videoId } = publicError(err);
+      const stage = req.url.startsWith('/api/parts/') ? 'part transfer' :
+        req.url.startsWith('/api/prepare') ? 'download startup' : 'lookup';
       if (status >= 500 || status === 403 || status === 429) {
-        const stage = req.url.startsWith('/api/parts/') ? 'part transfer' :
-          req.url.startsWith('/api/prepare') ? 'download startup' : 'lookup';
-        console.warn('[TubeDrop] ' + stage + ' (' + status + ') ' + message);
+        console.warn('[TubeDrop] ' + stage + ' (' + status + (code ? ' ' + code : '') + ') ' + message);
       }
-      if (res.headersSent) res.end(JSON.stringify({ error: message, status }) + '\n');
-      else send(res, status, { error: message });
+      const problem = { error: message, code, videoId, stage: code ? stage : undefined };
+      if (res.headersSent) res.end(JSON.stringify({ ...problem, status }) + '\n');
+      else send(res, status, problem);
     });
   });
   app.setTimeout(6 * minute);

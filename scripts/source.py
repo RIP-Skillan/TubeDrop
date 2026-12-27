@@ -9,7 +9,7 @@ files = """
     .github/CODEOWNERS .github/CONTRIBUTING.md .github/PULL_REQUEST_TEMPLATE.md .github/main.ruleset.json
     Dockerfile compose.yaml render.yaml .github/workflows/check.yml
     server.js lib/formats.js lib/media.js lib/parts.js
-    public/index.html public/app.js public/parts.js public/style.css public/drop.svg
+    public/index.html public/app.js public/parts.js public/access.js public/style.css public/drop.svg
     public/steps.svg public/mark.svg public/cloud.svg public/fonts/OFL.txt
     public/fonts/InterDisplay-Black.woff2 public/fonts/Inter-Bold.woff2 public/fonts/Inter-Medium.woff2
     sample.webm scripts/sample.sh scripts/source.py scripts/media.py scripts/browser.js
